@@ -1,8 +1,8 @@
-'use client';
-
 import { motion } from 'framer-motion';
 import type { Repository } from '@/lib/types';
 import type { ThemeConfig } from '@/lib/themes';
+import Typewriter from '@/components/ui/Typewriter';
+import { useRef, useState, useEffect } from 'react';
 
 interface ProjectCardProps {
   repo: Repository;
@@ -21,6 +21,21 @@ function formatTimeAgo(dateStr: string): string {
 }
 
 export default function ProjectCard({ repo, index, theme }: ProjectCardProps) {
+  const isTerminal = theme.id === 'terminal';
+  const titleRef = useRef<HTMLHeadingElement>(null);
+  const [isTruncated, setIsTruncated] = useState(false);
+
+  useEffect(() => {
+    const checkTruncation = () => {
+      if (titleRef.current) {
+        setIsTruncated(titleRef.current.scrollWidth > titleRef.current.clientWidth);
+      }
+    };
+    checkTruncation();
+    window.addEventListener('resize', checkTruncation);
+    return () => window.removeEventListener('resize', checkTruncation);
+  }, [repo.name]);
+
   return (
     <motion.a
       href={repo.url}
@@ -49,7 +64,7 @@ export default function ProjectCard({ repo, index, theme }: ProjectCardProps) {
         ['--border' as string]: theme.colors.border,
         ['--badge-bg' as string]: theme.colors.badgeBg,
         ['--badge-text' as string]: theme.colors.badgeText,
-      }}
+      } as React.CSSProperties}
     >
       {/* Hover glow effect */}
       <div className="card-glow" />
@@ -63,7 +78,7 @@ export default function ProjectCard({ repo, index, theme }: ProjectCardProps) {
       <div className="card-content">
         {/* Header */}
         <div className="card-header">
-          <div className="card-title-group">
+          <div className="card-title-group" style={{ width: '100%', overflow: 'hidden' }}>
             <svg
               viewBox="0 0 16 16"
               fill="currentColor"
@@ -73,9 +88,22 @@ export default function ProjectCard({ repo, index, theme }: ProjectCardProps) {
             >
               <path d="M2 2.5A2.5 2.5 0 014.5 0h8.75a.75.75 0 01.75.75v12.5a.75.75 0 01-.75.75h-2.5a.75.75 0 110-1.5h1.75v-2h-8a1 1 0 00-.714 1.7.75.75 0 01-1.072 1.05A2.495 2.495 0 012 11.5v-9zm10.5-1h-8a1 1 0 00-1 1v6.708A2.486 2.486 0 014.5 9h8.5V1.5zm-8.5 11a1 1 0 001 1h.5v-2h-1a1 1 0 00-.5.086V12.5z" />
             </svg>
-            <h3 className="card-title" style={{ color: theme.colors.text }}>
-              {repo.name}
-            </h3>
+            <div className="card-title-container">
+              <h3 
+                ref={titleRef}
+                className={`card-title ${isTruncated ? 'should-scroll' : ''}`} 
+                style={{ 
+                  color: theme.colors.text, 
+                  ['--scroll-duration' as string]: `${repo.name.length * 0.15 + 2}s`
+                }}
+                data-text={repo.name}
+              >
+                <span className="card-title-scroll">
+                  {isTerminal && <span style={{ opacity: 0.5, marginRight: '4px' }}>~/</span>}
+                  {repo.name}
+                </span>
+              </h3>
+            </div>
           </div>
           {repo.score !== undefined && (
             <span
@@ -95,7 +123,13 @@ export default function ProjectCard({ repo, index, theme }: ProjectCardProps) {
           className="card-description"
           style={{ color: theme.colors.textSecondary }}
         >
-          {repo.description || 'No description provided.'}
+          <Typewriter 
+            text={repo.description || 'No description provided.'} 
+            enabled={isTerminal} 
+            delay={1000 + index * 100} 
+            speed={20} 
+            playSound={isTerminal}
+          />
         </p>
 
         {/* Language bar */}

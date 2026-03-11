@@ -3,6 +3,7 @@
 import { motion } from 'framer-motion';
 import type { GitHubProfile } from '@/lib/types';
 import type { ThemeConfig } from '@/lib/themes';
+import Typewriter from '@/components/ui/Typewriter';
 
 interface ProfileHeaderProps {
   profile: GitHubProfile;
@@ -10,6 +11,7 @@ interface ProfileHeaderProps {
 }
 
 export default function ProfileHeader({ profile, theme }: ProfileHeaderProps) {
+  const isTerminal = theme.id === 'terminal';
   const joinYear = new Date(profile.createdAt).getFullYear();
 
   return (
@@ -29,110 +31,121 @@ export default function ProfileHeader({ profile, theme }: ProfileHeaderProps) {
         ['--card-border' as string]: theme.colors.cardBorder,
       }}
     >
-      {/* Avatar */}
-      <motion.div
-        className="avatar-container"
-        initial={{ scale: 0.8, opacity: 0 }}
-        animate={{ scale: 1, opacity: 1 }}
-        transition={{ duration: 0.5, delay: 0.2 }}
-      >
-        <div className="avatar-ring" style={{ background: theme.colors.gradient }} />
-        <img
-          src={profile.avatarUrl}
-          alt={`${profile.name || profile.login}'s avatar`}
-          className="avatar-image"
-          width={120}
-          height={120}
-        />
-      </motion.div>
+      {isTerminal && (
+        <div className="terminal-prompt-header" style={{ color: theme.colors.textSecondary, fontFamily: theme.font.heading, marginBottom: '1.5rem', width: '100%', textAlign: 'left', fontSize: '1rem' }}>
+          <Typewriter text="$ whoami" speed={100} playSound={isTerminal} />
+        </div>
+      )}
 
-      {/* Info */}
-      <div className="profile-info">
-        <motion.h1
-          className="profile-name"
-          style={{ color: theme.colors.text, fontFamily: theme.font.heading }}
-          initial={{ opacity: 0, x: -20 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ delay: 0.3 }}
-        >
-          {profile.name || profile.login}
-        </motion.h1>
-
-        <motion.p
-          className="profile-username"
-          style={{ color: theme.colors.textSecondary }}
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.4 }}
-        >
-          @{profile.login}
-        </motion.p>
-
-        <motion.p
-          className="profile-bio"
-          style={{ color: theme.colors.textSecondary }}
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.5 }}
-        >
-          {profile.autoBio}
-        </motion.p>
-
-        {/* Meta */}
+      <div className="profile-content-wrapper" style={{ display: 'flex', gap: '2rem', alignItems: 'flex-start', width: '100%', flexWrap: 'wrap' }}>
+        {/* Avatar */}
         <motion.div
-          className="profile-meta"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.6 }}
+          className="avatar-container"
+          initial={{ scale: 0.8, opacity: 0 }}
+          animate={{ scale: 1, opacity: 1 }}
+          transition={{ duration: 0.5, delay: 0.2 }}
         >
-          {profile.location && (
-            <span className="meta-item" style={{ color: theme.colors.textSecondary }}>
-              <svg viewBox="0 0 16 16" fill="currentColor" width="14" height="14">
-                <path d="M11.536 3.464a5 5 0 010 7.072L8 14.07l-3.536-3.535a5 5 0 117.072-7.072v.001zm1.06 8.132a6.5 6.5 0 10-9.192 0l3.535 3.536a1.5 1.5 0 002.122 0l3.535-3.536zM8 9a2 2 0 100-4 2 2 0 000 4z" />
-              </svg>
-              {profile.location}
-            </span>
-          )}
-          {profile.company && (
-            <span className="meta-item" style={{ color: theme.colors.textSecondary }}>
-              <svg viewBox="0 0 16 16" fill="currentColor" width="14" height="14">
-                <path d="M1.5 14.25c0 .138.112.25.25.25H4v-1.25a.75.75 0 01.75-.75h2.5a.75.75 0 01.75.75v1.25h2.25a.25.25 0 00.25-.25V1.75a.25.25 0 00-.25-.25h-8.5a.25.25 0 00-.25.25v12.5zM1.75 16A1.75 1.75 0 010 14.25V1.75C0 .784.784 0 1.75 0h8.5C11.216 0 12 .784 12 1.75v12.5c0 .085-.006.168-.018.25h2.268a.25.25 0 00.25-.25V8.285a.25.25 0 00-.111-.208l-1.055-.703a.75.75 0 11.832-1.248l1.055.703c.487.325.779.871.779 1.456v5.965A1.75 1.75 0 0114.25 16H1.75z" />
-              </svg>
-              {profile.company}
-            </span>
-          )}
-          <span className="meta-item" style={{ color: theme.colors.textSecondary }}>
-            <svg viewBox="0 0 16 16" fill="currentColor" width="14" height="14">
-              <path d="M4.75 0a.75.75 0 01.75.75V2h5V.75a.75.75 0 011.5 0V2h1.25c.966 0 1.75.784 1.75 1.75v10.5A1.75 1.75 0 0113.25 16H2.75A1.75 1.75 0 011 14.25V3.75C1 2.784 1.784 2 2.75 2H4V.75A.75.75 0 014.75 0zm0 3.5h-2a.25.25 0 00-.25.25V6h11V3.75a.25.25 0 00-.25-.25h-8.5zm-2.25 4v6.75c0 .138.112.25.25.25h10.5a.25.25 0 00.25-.25V7.5H2.5z" />
-            </svg>
-            Joined {joinYear}
-          </span>
+          <div className="avatar-ring" style={{ background: theme.colors.gradient }} />
+          <img
+            src={profile.avatarUrl}
+            alt={`${profile.name || profile.login}'s avatar`}
+            className="avatar-image"
+            width={120}
+            height={120}
+          />
         </motion.div>
 
-        {/* Stats */}
-        <motion.div
-          className="profile-stats"
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.7 }}
-        >
-          <div className="stat-box" style={{ background: theme.colors.bgSecondary, borderColor: theme.colors.border }}>
-            <span className="stat-number" style={{ color: theme.colors.accent }}>{profile.publicRepos}</span>
-            <span className="stat-label" style={{ color: theme.colors.textSecondary }}>Repos</span>
+        {/* Info */}
+        <div className="profile-info" style={{ flex: '1', minWidth: '300px' }}>
+          <motion.h1
+            className="profile-name"
+            style={{ color: theme.colors.text, fontFamily: theme.font.heading, fontSize: '2.5rem', marginBottom: '0.2rem' }}
+            initial={{ opacity: 0, x: -20 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ delay: 0.3 }}
+          >
+            <Typewriter 
+              text={profile.name || profile.login} 
+              enabled={isTerminal} 
+              delay={800} 
+              speed={70} 
+              playSound={isTerminal}
+            />
+          </motion.h1>
+
+          <motion.p
+            className="profile-username"
+            style={{ color: theme.colors.textSecondary, fontSize: '1.1rem', marginBottom: '1rem' }}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: 0.4 }}
+          >
+            {isTerminal ? <Typewriter text={`@${profile.login}`} delay={1500} speed={50} playSound={isTerminal} /> : `@${profile.login}`}
+          </motion.p>
+
+          <motion.p
+            className="profile-bio"
+            style={{ color: theme.colors.textSecondary, fontSize: '1rem', lineHeight: '1.6', marginBottom: '1.5rem', maxWidth: '800px' }}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: 0.5 }}
+          >
+            {isTerminal && <span style={{ marginRight: '8px', opacity: 0.7, fontFamily: theme.font.mono }}>$ cat bio.txt</span>}
+            <Typewriter 
+              text={profile.autoBio} 
+              enabled={isTerminal} 
+              delay={2000} 
+              speed={30} 
+              playSound={isTerminal}
+            />
+          </motion.p>
+
+          {/* Meta */}
+          <motion.div
+            className="profile-meta"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: 0.6 }}
+            style={{ display: 'flex', gap: '1.5rem', color: theme.colors.textSecondary, marginBottom: '2rem', flexWrap: 'wrap' }}
+          >
+            {profile.location && (
+              <span className="meta-item" style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+                <svg viewBox="0 0 16 16" fill="currentColor" width="14" height="14">
+                  <path d="M8 0a5.53 5.53 0 00-5.5 5.5c0 3.83 5.5 10.5 5.5 10.5s5.5-6.67 5.5-10.5A5.53 5.53 0 008 0zm0 7.5a2 2 0 112-2 2 2 0 01-2 2z" />
+                </svg>
+                {profile.location}
+              </span>
+            )}
+            <span className="meta-item" style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+              <svg viewBox="0 0 16 16" fill="currentColor" width="14" height="14">
+                <path d="M4.75 0a.75.75 0 01.75.75V2h5V.75a.75.75 0 011.5 0V2h1.25c.966 0 1.75.784 1.75 1.75v10.5A1.75 1.75 0 0113.25 16H2.75A1.75 1.75 0 011 14.25V3.75C1 2.784 1.784 2 2.75 2H4V.75A.75.75 0 014.75 0zm7.75 3.5H3.5v11h9.75v-11z" />
+              </svg>
+              Joined {joinYear}
+            </span>
+          </motion.div>
+
+          {/* Stats Grid */}
+          <div className="profile-stats-container" style={{ width: '100%' }}>
+            <div className="profile-stats" style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap' }}>
+              <div className="stat-box" style={{ background: theme.colors.badgeBg, borderColor: theme.colors.cardBorder, padding: '0.75rem 1.25rem', borderRadius: '12px', border: '1px solid', display: 'flex', flexDirection: 'column', minWidth: '100px' }}>
+                <span className="stat-value" style={{ color: theme.colors.accent, fontSize: '1.25rem', fontWeight: 'bold' }}>{profile.publicRepoCount}</span>
+                <span className="stat-label" style={{ fontSize: '0.7rem', opacity: 0.7, letterSpacing: '0.05em' }}>REPOS</span>
+              </div>
+              <div className="stat-box" style={{ background: theme.colors.badgeBg, borderColor: theme.colors.cardBorder, padding: '0.75rem 1.25rem', borderRadius: '12px', border: '1px solid', display: 'flex', flexDirection: 'column', minWidth: '100px' }}>
+                <span className="stat-value" style={{ color: theme.colors.accent, fontSize: '1.25rem', fontWeight: 'bold' }}>{profile.followers}</span>
+                <span className="stat-label" style={{ fontSize: '0.7rem', opacity: 0.7, letterSpacing: '0.05em' }}>FOLLOWERS</span>
+              </div>
+              <div className="stat-box" style={{ background: theme.colors.badgeBg, borderColor: theme.colors.cardBorder, padding: '0.75rem 1.25rem', borderRadius: '12px', border: '1px solid', display: 'flex', flexDirection: 'column', minWidth: '100px' }}>
+                <span className="stat-value" style={{ color: theme.colors.accent, fontSize: '1.25rem', fontWeight: 'bold' }}>{profile.totalStars}</span>
+                <span className="stat-label" style={{ fontSize: '0.7rem', opacity: 0.7, letterSpacing: '0.05em' }}>STARS</span>
+              </div>
+              <div className="stat-box" style={{ background: theme.colors.badgeBg, borderColor: theme.colors.cardBorder, padding: '0.75rem 1.25rem', borderRadius: '12px', border: '1px solid', display: 'flex', flexDirection: 'column', minWidth: '100px' }}>
+                <span className="stat-value" style={{ color: theme.colors.accent, fontSize: '1.25rem', fontWeight: 'bold' }}>{profile.following}</span>
+                <span className="stat-label" style={{ fontSize: '0.7rem', opacity: 0.7, letterSpacing: '0.05em' }}>FOLLOWING</span>
+              </div>
+            </div>
           </div>
-          <div className="stat-box" style={{ background: theme.colors.bgSecondary, borderColor: theme.colors.border }}>
-            <span className="stat-number" style={{ color: theme.colors.accent }}>{profile.followers.toLocaleString()}</span>
-            <span className="stat-label" style={{ color: theme.colors.textSecondary }}>Followers</span>
-          </div>
-          <div className="stat-box" style={{ background: theme.colors.bgSecondary, borderColor: theme.colors.border }}>
-            <span className="stat-number" style={{ color: theme.colors.accent }}>{profile.totalStars.toLocaleString()}</span>
-            <span className="stat-label" style={{ color: theme.colors.textSecondary }}>Stars</span>
-          </div>
-          <div className="stat-box" style={{ background: theme.colors.bgSecondary, borderColor: theme.colors.border }}>
-            <span className="stat-number" style={{ color: theme.colors.accent }}>{profile.following.toLocaleString()}</span>
-            <span className="stat-label" style={{ color: theme.colors.textSecondary }}>Following</span>
-          </div>
-        </motion.div>
+        </div>
       </div>
     </motion.section>
   );

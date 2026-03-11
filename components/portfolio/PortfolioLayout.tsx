@@ -105,10 +105,36 @@ export default function PortfolioLayout({ profile }: PortfolioLayoutProps) {
           </motion.section>
 
           {/* Languages */}
-          <LanguageBar languages={profile.languages} theme={theme} />
+          <motion.section
+            className="languages-section"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: 0.5 }}
+          >
+            <h2
+              className="section-title"
+              style={{ color: theme.colors.text, fontFamily: theme.font.heading }}
+            >
+              {themeId === 'terminal' ? '$ cat usage.log | top -8' : 'Languages'}
+            </h2>
+            <LanguageBar languages={profile.languages} theme={theme} />
+          </motion.section>
 
           {/* Contributions */}
-          <ContributionGraph calendars={profile.contributionCalendars} theme={theme} />
+          <motion.section
+            className="contributions-section"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: 0.7 }}
+          >
+            <h2
+              className="section-title"
+              style={{ color: theme.colors.text, fontFamily: theme.font.heading }}
+            >
+              {themeId === 'terminal' ? '$ history | grep activity' : 'GitHub Contributions'}
+            </h2>
+            <ContributionGraph calendars={profile.contributionCalendars} theme={theme} />
+          </motion.section>
 
           {/* Footer */}
           <motion.footer
