@@ -1,0 +1,13 @@
+/* ═══════════════════════════════════════════════════
+   TERMINAL TYPEWRITER EFFECT
+   ═══════════════════════════════════════════════════ */
+
+@keyframes terminalReveal {
+  0% { opacity: 0.5; clip-path: inset(0 0 100% 0); filter: brightness(1.5) contrast(1.5) drop-shadow(0 0 5px #4ade80); }
+  10% { opacity: 1; }
+  100% { opacity: 1; clip-path: inset(0 0 0 0); filter: none; }
+}
+
+html.typewriter-effect .portfolio-container {
+  animation: terminalReveal 1.2s steps(40, end);
+}
