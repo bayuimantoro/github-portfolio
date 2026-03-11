@@ -108,7 +108,7 @@ export default function PortfolioLayout({ profile }: PortfolioLayoutProps) {
           <LanguageBar languages={profile.languages} theme={theme} />
 
           {/* Contributions */}
-          <ContributionGraph calendar={profile.contributionCalendar} theme={theme} />
+          <ContributionGraph calendars={profile.contributionCalendars} theme={theme} />
 
           {/* Footer */}
           <motion.footer

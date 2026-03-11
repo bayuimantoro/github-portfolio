@@ -18,7 +18,7 @@ export interface GitHubProfile {
   pinnedRepositories: Repository[];
   topRepositories: Repository[];
   languages: LanguageStat[];
-  contributionCalendar: ContributionCalendar;
+  contributionCalendars: Record<string, ContributionCalendar | undefined>;
   totalStars: number;
   autoBio: string;
   featuredProjects: Repository[];
@@ -98,10 +98,16 @@ export interface RawGitHubUser {
     nodes: RawRepository[];
   };
   contributionsCollection: {
-    contributionCalendar: {
-      totalContributions: number;
-      weeks: ContributionWeek[];
-    };
+    contributionCalendar: ContributionCalendar;
+  };
+  contributions2026?: {
+    contributionCalendar: ContributionCalendar;
+  };
+  contributions2025?: {
+    contributionCalendar: ContributionCalendar;
+  };
+  contributions2024?: {
+    contributionCalendar: ContributionCalendar;
   };
 }
 

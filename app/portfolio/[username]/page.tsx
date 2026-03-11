@@ -10,15 +10,43 @@ interface PortfolioPageProps {
 
 export async function generateMetadata({ params }: PortfolioPageProps): Promise<Metadata> {
   const { username } = await params;
-  return {
-    title: `${username}'s Portfolio — GitHub Portfolio Generator`,
-    description: `Professional developer portfolio for ${username}, generated from their GitHub profile.`,
-    openGraph: {
-      title: `${username}'s Developer Portfolio`,
-      description: `Check out ${username}'s projects, skills, and contributions on GitHub.`,
-      type: 'profile',
-    },
-  };
+  
+  try {
+    const profile = await fetchGitHubProfile(username);
+    const title = `${profile.name || username}'s Portfolio — GitHub Portfolio Generator`;
+    const description = profile.bio || `Professional developer portfolio for ${username}, generated from their GitHub profile.`;
+    
+    return {
+      title,
+      description,
+      openGraph: {
+        title: `${profile.name || username}'s Developer Portfolio`,
+        description,
+        url: `https://github-portfolio-bayu.vercel.app/portfolio/${username}`,
+        siteName: 'GitHub Portfolio Generator',
+        images: [
+          {
+            url: profile.avatarUrl,
+            width: 400,
+            height: 400,
+            alt: `${username}'s Avatar`,
+          },
+        ],
+        locale: 'en_US',
+        type: 'website',
+      },
+      twitter: {
+        card: 'summary',
+        title: `${profile.name || username}'s Portfolio`,
+        description,
+        images: [profile.avatarUrl],
+      },
+    };
+  } catch {
+    return {
+      title: `${username}'s Portfolio`,
+    };
+  }
 }
 
 export default async function PortfolioPage({ params }: PortfolioPageProps) {

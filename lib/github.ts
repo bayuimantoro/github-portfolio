@@ -87,11 +87,31 @@ query GetUserProfile($username: String!) {
       contributionCalendar {
         totalContributions
         weeks {
-          contributionDays {
-            date
-            contributionCount
-            color
-          }
+          contributionDays { date contributionCount color }
+        }
+      }
+    }
+    contributions2026: contributionsCollection(from: "2026-01-01T00:00:00Z", to: "2026-12-31T23:59:59Z") {
+      contributionCalendar {
+        totalContributions
+        weeks {
+          contributionDays { date contributionCount color }
+        }
+      }
+    }
+    contributions2025: contributionsCollection(from: "2025-01-01T00:00:00Z", to: "2025-12-31T23:59:59Z") {
+      contributionCalendar {
+        totalContributions
+        weeks {
+          contributionDays { date contributionCount color }
+        }
+      }
+    }
+    contributions2024: contributionsCollection(from: "2024-01-01T00:00:00Z", to: "2024-12-31T23:59:59Z") {
+      contributionCalendar {
+        totalContributions
+        weeks {
+          contributionDays { date contributionCount color }
         }
       }
     }
@@ -123,7 +143,12 @@ const ACTION_VERBS = ['Engineered', 'Developed', 'Architected', 'Built', 'Design
 const ADJECTIVES = ['high-performance', 'scalable', 'robust', 'innovative', 'efficient', 'modern'];
 const NOUN_PHRASES = ['solution', 'system', 'application', 'architecture', 'platform', 'framework'];
 
-function generateRepoDescription(name: string, language?: string): string {
+function generateRepoDescription(name: string, language?: string, topics: string[] = []): string {
+  if (topics && topics.length > 0) {
+    const topicSentence = topics.slice(0, 3).join(', ');
+    return `A project focused on ${topicSentence}.`;
+  }
+
   const cleanName = name.replace(/[-_]/g, ' ');
   
   let hash = 0;
@@ -133,8 +158,8 @@ function generateRepoDescription(name: string, language?: string): string {
   hash = Math.abs(hash);
 
   const verb = ACTION_VERBS[hash % ACTION_VERBS.length];
-  const adjective = ADJECTIVES[(hash >> 1) % ADJECTIVES.length];
-  const noun = NOUN_PHRASES[(hash >> 2) % NOUN_PHRASES.length];
+  const adjective = ADJECTIVES[(hash >>> 1) % ADJECTIVES.length];
+  const noun = NOUN_PHRASES[(hash >>> 2) % NOUN_PHRASES.length];
 
   if (language) {
     return `${verb} a ${adjective} ${cleanName} ${noun} powered by ${language}.`;
@@ -146,10 +171,11 @@ function generateRepoDescription(name: string, language?: string): string {
 
 function normalizeRepository(raw: RawRepository): Repository {
   const totalSize = raw.languages.edges.reduce((acc, e) => acc + e.size, 0);
+  const topics = raw.repositoryTopics.nodes.map((n) => n.topic.name);
 
   return {
     name: raw.name,
-    description: raw.description || generateRepoDescription(raw.name, raw.primaryLanguage?.name),
+    description: raw.description || generateRepoDescription(raw.name, raw.primaryLanguage?.name, topics),
     url: raw.url,
     homepageUrl: raw.homepageUrl,
     stargazerCount: raw.stargazerCount,
@@ -232,7 +258,13 @@ function normalizeProfile(raw: RawGitHubUser): GitHubProfile {
     pinnedRepositories: pinnedRepos,
     topRepositories: topRepos,
     languages,
-    contributionCalendar: raw.contributionsCollection.contributionCalendar,
+    contributionCalendars: {
+      '2026': raw.contributions2026?.contributionCalendar,
+      '2025': raw.contributions2025?.contributionCalendar,
+      '2024': raw.contributions2024?.contributionCalendar,
+      // fallback for resting data or if missing
+      'Recent': raw.contributionsCollection?.contributionCalendar
+    },
     totalStars,
     autoBio,
     featuredProjects,
@@ -304,7 +336,7 @@ async function fetchWithRest(username: string): Promise<GitHubProfile> {
     .filter((r) => !r.fork)
     .map((r) => ({
       name: r.name,
-      description: r.description || generateRepoDescription(r.name, r.language || undefined),
+      description: r.description || generateRepoDescription(r.name, r.language || undefined, r.topics || []),
       url: r.html_url,
       homepageUrl: r.homepage,
       stargazerCount: r.stargazers_count,
@@ -398,7 +430,10 @@ async function fetchWithRest(username: string): Promise<GitHubProfile> {
     pinnedRepositories: repositories.slice(0, 6),
     topRepositories: repositories,
     languages,
-    contributionCalendar: { totalContributions, weeks },
+    contributionCalendars: {
+      'Recent': { totalContributions, weeks },
+      '2026': { totalContributions, weeks }, // approximated since rest doesn't give us multi-year easily
+    },
     totalStars,
     autoBio,
     featuredProjects,
@@ -418,7 +453,7 @@ async function fetchWithGraphQL(username: string, token: string): Promise<GitHub
       query: USER_QUERY,
       variables: { username },
     }),
-    next: { revalidate: 300 },
+    cache: 'no-store',
   });
 
   if (!response.ok) {
@@ -453,8 +488,9 @@ export async function fetchGitHubProfile(username: string): Promise<GitHubProfil
   if (token) {
     try {
       return await fetchWithGraphQL(username, token);
-    } catch {
+    } catch (error) {
       // Fall back to REST API
+      console.error('GitHub GraphQL Diagnostic:', error instanceof Error ? error.message : error);
       console.warn('GraphQL failed, falling back to REST API');
     }
   }

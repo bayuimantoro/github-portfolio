@@ -701,6 +701,12 @@ a {
   gap: 3px;
   overflow-x: auto;
   padding-bottom: 0.5rem;
+  /* Hide scrollbar */
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.contribution-grid::-webkit-scrollbar {
+  display: none;
 }
 
 .contribution-week {
